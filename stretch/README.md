@@ -1,6 +1,30 @@
 # Phần mở rộng
 
-Các điểm vào dưới đây là TODO chưa cài. Cách kiểm và tính điểm ở [STRETCH](../docs/STRETCH.md).
+Từ thư mục repo, trong môi trường `.venv` đã kích hoạt, chạy PowerShell:
+
+```powershell
+$env:PYTHONUTF8 = "1"
+$env:LLM_MODE = "mock"
+python -m pip install prometheus-client==0.26.0
+python -m stretch.draft_contract --bonus-evidence
+python -m pytest tests/stretch/test_s5_draft.py tests/stretch/test_s6_s8.py tests/stretch/test_s9_s10.py tests/stretch/test_s11_s14.py -q -k 's5 or s6 or s7 or s8 or s9 or s10 or s13' --junitxml=results/stretch/bonus_tests.xml
+```
+
+Kỳ vọng gói đã chọn có 15 test đạt và không skip. Tham số `-k` chỉ chọn các phần bonus đã triển khai, không thay đổi test; `python run.py test` vẫn chạy toàn bộ bộ kiểm mặc định.
+
+| Phần hoàn thành | Điểm tối đa | Bằng chứng do chương trình sinh |
+|---|---:|---|
+| S5 | +2 | `results/stretch/draft.odcs.yaml`, `draft_review.json`, `results/llm_usage.jsonl` |
+| S6 | +2 | `results/stretch/observability.json` |
+| S7 | +1 | `results/stretch/training_gate.json` (có input tổng hợp và kết quả) |
+| S8 | +2 | `results/stretch/erasure_plan.json` (actions và audit) |
+| S9 | +1 | `results/stretch/unit_drift.json` |
+| S10 | +1 | `results/stretch/escalation.json` |
+| S13 | +1 | `results/stretch/quality_warn.prom`, `quality_hold.prom` |
+
+JUnit của gói là `results/stretch/bonus_tests.xml`. Chạy lại S5 sẽ nối thêm một lượt mock chi phí 0 vào usage log, không xóa lịch sử. S8 chỉ lập kế hoạch, chưa thực thi xóa. S13 đã có hàm PUT loopback nhưng không cần và chưa chạy Pushgateway. Chưa cài lịch retention hoặc chạy workflow GitHub.
+
+Cách kiểm và tính điểm đầy đủ ở [STRETCH](../docs/STRETCH.md).
 
 | Mã | Lệnh hoặc điểm vào | Bằng chứng |
 |---|---|---|

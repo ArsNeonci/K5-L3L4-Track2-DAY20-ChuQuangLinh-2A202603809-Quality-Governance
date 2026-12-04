@@ -1,0 +1,27 @@
+{
+  "input": [
+    {
+      "order_id": "O-1",
+      "split": "train",
+      "feature_id": "late",
+      "prediction_at": "2026-12-03T02:00:00Z",
+      "available_at": "2026-12-03T02:00:01Z"
+    },
+    {
+      "order_id": "O-1",
+      "split": "test",
+      "feature_id": "ok",
+      "prediction_at": "2026-12-03T02:00:00Z",
+      "available_at": "2026-12-03T02:00:00Z"
+    }
+  ],
+  "result": {
+    "decision": "HOLD",
+    "future_features": [
+      "late"
+    ],
+    "overlap_orders": [
+      "O-1"
+    ]
+  }
+}

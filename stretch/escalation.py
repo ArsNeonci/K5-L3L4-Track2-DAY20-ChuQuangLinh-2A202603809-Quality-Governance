@@ -1,8 +1,16 @@
+from datetime import timedelta
+
+from lib.clock import parse_utc, utc
+
+
 def validate_raci(change_raci: dict) -> dict:
     """Nhận {vai_trò: "A"|"R"|"C"|"I"}. Trả {"valid": bool, "accountable": tên vai trò A hoặc None}.
     Hợp lệ khi có đúng một A và ít nhất một R.
     """
-    raise NotImplementedError("TODO S10: validate_raci")
+    accountable = sorted(role for role, duty in change_raci.items() if duty == "A")
+    valid = (len(accountable) == 1 and "R" in change_raci.values()
+             and all(duty in {"A", "R", "C", "I"} for duty in change_raci.values()))
+    return {"valid": valid, "accountable": accountable[0] if valid else None}
 
 
 def escalation_decision(incident: dict, charter: dict) -> dict:
@@ -15,4 +23,15 @@ def escalation_decision(incident: dict, charter: dict) -> dict:
 
     Khi bị kẹt, xem Track 5 Ngày 2 (charter) và Ngày 5 (leo thang).
     """
-    raise NotImplementedError("TODO S10: escalation_decision")
+    policy = next((row for row in charter["escalation"]
+                   if row["severity"] == incident["severity"]), None)
+    if policy is None:
+        raise ValueError("Severity không có trong charter")
+    affected = set(incident.get("columns", []))
+    return {"incident_id": incident["id"], "decider": policy["decider"],
+            "exception_approver": policy["exception_approver"],
+            "respond_by": utc(parse_utc(incident["detected_at"]) + timedelta(minutes=policy["respond_minutes"])),
+            "notify": sorted({row["id"] for row in charter["consumers"]
+                              if affected.intersection(row.get("columns", []))}),
+            "consulted": sorted(role for role, duty in charter["change_raci"].items() if duty == "C"),
+            "evidence": ["results/gate.json", "results/ci/summary.json", "results/lineage/full/events.jsonl"]}
